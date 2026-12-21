@@ -32,7 +32,7 @@
           Live Database
         </span>
         <button id="authBtn" onclick="openAuthModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
-          Sign In
+          Sign In / Subscribe
         </button>
         <button id="signOutBtn" onclick="signOutUser()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition">
           Sign Out
@@ -161,6 +161,106 @@
       <div id="results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- Static SEO Comparison Table: Cheapest Microcontrollers -->
+    <section id="price-comparison" class="mt-12 bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-emerald-400">Microcontroller Price Comparison (Cheapest MCUs)</h2>
+          <p class="text-xs text-slate-400">Quick reference of lowest-cost MCUs by estimated 1k-unit price and entry dev-board cost. Use the AI tool above for live Mouser &amp; DigiKey pricing.</p>
+        </div>
+        <a href="#appPrompt" class="text-xs text-sky-400 hover:text-sky-300 underline underline-offset-2 self-start md:self-center">
+          Compare for my project ↑
+        </a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-400 uppercase">
+              <th class="py-2.5 pr-3">MCU</th>
+              <th class="py-2.5 pr-3">Core</th>
+              <th class="py-2.5 pr-3">Est. 1k Price</th>
+              <th class="py-2.5 pr-3">Dev Board</th>
+              <th class="py-2.5 pr-3">Best For</th>
+              <th class="py-2.5 text-right">Buy</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-200">
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">Puya PY32F002B</td>
+              <td class="py-2.5 pr-3">Cortex-M0+</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">~$0.08</td>
+              <td class="py-2.5 pr-3">None official</td>
+              <td class="py-2.5 pr-3 text-slate-400">Ultra-low-cost volume</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=PY32F002B" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">WCH CH32V003</td>
+              <td class="py-2.5 pr-3">RISC-V</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">~$0.10</td>
+              <td class="py-2.5 pr-3">~$1–$2</td>
+              <td class="py-2.5 pr-3 text-slate-400">Cheapest 32-bit RISC-V</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=CH32V003" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">Nuvoton N76E003</td>
+              <td class="py-2.5 pr-3">8-bit 8051</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">~$0.20–$0.25</td>
+              <td class="py-2.5 pr-3">Low-cost</td>
+              <td class="py-2.5 pr-3 text-slate-400">Small appliances / LED</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=N76E003" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">TI MSPM0C1103</td>
+              <td class="py-2.5 pr-3">Cortex-M0+</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">~$0.25–$0.40</td>
+              <td class="py-2.5 pr-3">LaunchPad</td>
+              <td class="py-2.5 pr-3 text-slate-400">Low-power analog</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=MSPM0C1103" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">STM32C0 Series</td>
+              <td class="py-2.5 pr-3">Cortex-M0+</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">&lt;$1.00</td>
+              <td class="py-2.5 pr-3">Nucleo ~$11</td>
+              <td class="py-2.5 pr-3 text-slate-400">Commercial 32-bit</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=STM32C0" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">ESP32-C3</td>
+              <td class="py-2.5 pr-3">RISC-V (Wi-Fi/BLE)</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">~$0.90–$1.00</td>
+              <td class="py-2.5 pr-3">DevKit ~$3–$5</td>
+              <td class="py-2.5 pr-3 text-slate-400">Cheapest Wi-Fi IoT</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=ESP32-C3" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-white">RP2040</td>
+              <td class="py-2.5 pr-3">Dual Cortex-M0+</td>
+              <td class="py-2.5 pr-3 text-emerald-400 font-semibold">~$0.80–$1.20</td>
+              <td class="py-2.5 pr-3">Pico ~$4</td>
+              <td class="py-2.5 pr-3 text-slate-400">USB &amp; MicroPython</td>
+              <td class="py-2.5 text-right">
+                <a href="https://www.mouser.in/c/?q=RP2040" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Mouser ↗</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- AdSense Ad Slot Placeholder (Hidden until you uncomment and add your ad unit ID) -->
     <!--
     <div class="my-8 text-center">
@@ -185,22 +285,43 @@
     </footer>
   </div>
 
-  <!-- Supabase Sign-In Modal -->
+  <!-- Passwordless Email OTP Sign-In Modal -->
   <div id="authModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-sm w-full shadow-2xl">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-white">Sign in to EmbedMatch</h3>
+        <h3 class="text-lg font-bold text-white">Subscribe &amp; Sign In</h3>
         <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
-      <p class="text-xs text-slate-400 mb-4">Sign in with a magic link or Google to save comparisons and starter firmware.</p>
 
-      <input id="authEmail" type="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 mb-3 focus:outline-none focus:border-emerald-400" />
-      <button onclick="signInWithEmail()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 rounded-lg text-sm transition mb-2">
-        Send Magic Link
-      </button>
-      <button onclick="signInWithGoogle()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-medium py-2 rounded-lg text-sm transition">
-        Continue with Google
-      </button>
+      <!-- Step 1: Email Input -->
+      <div id="authStepEmail">
+        <p class="text-xs text-slate-400 mb-4">
+          Enter your email to receive a 6-digit login code. No password required.
+        </p>
+        <input id="authEmail" type="email" placeholder="engineer@company.com"
+               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 mb-3 focus:outline-none focus:border-emerald-400" />
+        <button id="sendOtpBtn" onclick="sendEmailOtp()"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 rounded-lg text-sm transition">
+          Send OTP Code
+        </button>
+      </div>
+
+      <!-- Step 2: 6-Digit OTP Input -->
+      <div id="authStepOtp" class="hidden">
+        <p class="text-xs text-slate-400 mb-3">
+          Enter the 6-digit code sent to <strong id="otpEmailDisplay" class="text-slate-200"></strong>:
+        </p>
+        <input id="authOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456"
+               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-center text-xl tracking-[0.4em] font-mono text-emerald-300 mb-3 focus:outline-none focus:border-emerald-400" />
+        <button id="verifyOtpBtn" onclick="verifyEmailOtp()"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 rounded-lg text-sm transition mb-2">
+          Verify OTP &amp; Continue
+        </button>
+        <button onclick="resetAuthSteps()" class="w-full text-xs text-slate-400 hover:text-slate-200 py-1">
+          ← Change email / resend OTP
+        </button>
+      </div>
+
       <p id="authMessage" class="text-xs text-emerald-400 mt-3 hidden"></p>
     </div>
   </div>
@@ -214,9 +335,12 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let latestFirmwareText = "";
     let lastRecommended = null;
+    let pendingAuthEmail = "";
+    let pendingGatedAction = null;
 
-    // --- Supabase Auth Helpers ---
+    // --- Passwordless Email OTP Auth ---
     function openAuthModal() {
+      resetAuthSteps();
       document.getElementById("authModal").classList.remove("hidden");
     }
 
@@ -225,36 +349,81 @@
       document.getElementById("authMessage").classList.add("hidden");
     }
 
-    async function signInWithEmail() {
+    function resetAuthSteps() {
+      document.getElementById("authStepEmail").classList.remove("hidden");
+      document.getElementById("authStepOtp").classList.add("hidden");
+      document.getElementById("authOtpCode").value = "";
+      document.getElementById("authMessage").classList.add("hidden");
+    }
+
+    async function sendEmailOtp() {
       const email = document.getElementById("authEmail").value.trim();
       const msgEl = document.getElementById("authMessage");
+      const btn = document.getElementById("sendOtpBtn");
       if (!email) return;
+
+      btn.disabled = true;
+      btn.textContent = "Sending OTP...";
 
       const { error } = await db.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.origin }
+        options: { shouldCreateUser: true }
       });
 
+      btn.disabled = false;
+      btn.textContent = "Send OTP Code";
       msgEl.classList.remove("hidden");
+
       if (error) {
         msgEl.className = "text-xs text-rose-400 mt-3";
         msgEl.textContent = error.message;
       } else {
+        pendingAuthEmail = email;
+        document.getElementById("otpEmailDisplay").textContent = email;
+        document.getElementById("authStepEmail").classList.add("hidden");
+        document.getElementById("authStepOtp").classList.remove("hidden");
         msgEl.className = "text-xs text-emerald-400 mt-3";
-        msgEl.textContent = "Check your email for your sign-in magic link.";
+        msgEl.textContent = "OTP sent! Check your email for the 6-digit code.";
+        document.getElementById("authOtpCode").focus();
       }
     }
 
-    async function signInWithGoogle() {
-      const { error } = await db.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin }
-      });
-      if (error) {
-        const msgEl = document.getElementById("authMessage");
+    async function verifyEmailOtp() {
+      const token = document.getElementById("authOtpCode").value.trim();
+      const msgEl = document.getElementById("authMessage");
+      const btn = document.getElementById("verifyOtpBtn");
+
+      if (!token || token.length !== 6) {
         msgEl.classList.remove("hidden");
+        msgEl.className = "text-xs text-amber-400 mt-3";
+        msgEl.textContent = "Enter the 6-digit OTP code.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      const { data, error } = await db.auth.verifyOtp({
+        email: pendingAuthEmail,
+        token,
+        type: "email"
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Verify OTP & Continue";
+      msgEl.classList.remove("hidden");
+
+      if (error) {
         msgEl.className = "text-xs text-rose-400 mt-3";
         msgEl.textContent = error.message;
+      } else {
+        updateAuthUI(data?.user || null);
+        closeAuthModal();
+        if (pendingGatedAction) {
+          const fn = pendingGatedAction;
+          pendingGatedAction = null;
+          fn();
+        }
       }
     }
 
@@ -267,12 +436,12 @@
       const authBtn = document.getElementById("authBtn");
       const signOutBtn = document.getElementById("signOutBtn");
       if (user) {
-        authBtn.textContent = user.email ? user.email.split("@")[0] : "Account";
+        authBtn.textContent = user.email ? user.email.split("@")[0] : "Subscribed";
         authBtn.disabled = true;
         authBtn.className = "text-xs bg-slate-800 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg";
         signOutBtn.classList.remove("hidden");
       } else {
-        authBtn.textContent = "Sign In";
+        authBtn.textContent = "Sign In / Subscribe";
         authBtn.disabled = false;
         authBtn.className = "text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition";
         signOutBtn.classList.add("hidden");
@@ -515,6 +684,14 @@
 
     async function generateStarterCode() {
       if (!lastRecommended) return;
+
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.user) {
+        pendingGatedAction = generateStarterCode;
+        openAuthModal();
+        return;
+      }
+
       const desc = document.getElementById("appPrompt").value.trim();
       const statusEl = document.getElementById("aiStatus");
       const codeBtn = document.getElementById("generateCodeBtn");
@@ -569,7 +746,14 @@
       document.getElementById("aiStatus").innerHTML = '<span class="text-emerald-400">Firmware copied to clipboard!</span>';
     }
 
-    function downloadFirmware() {
+    async function downloadFirmware() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.user) {
+        pendingGatedAction = downloadFirmware;
+        openAuthModal();
+        return;
+      }
+
       const lang = document.getElementById("languageSelect").value || "C";
       const extMap = {
         "C": ".c",
