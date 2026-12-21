@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PASTE YOUR EXACT GOOGLE SITE VERIFICATION TAG FROM VIEW PAGE SOURCE BELOW -->
+  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE_HERE" /> -->
+
+  <title>EmbedMatch Engine — Compare Microcontrollers, SoCs & Dev Boards</title>
+  <meta name="description" content="EmbedMatch Engine is a free web tool to compare microcontrollers, wireless SoCs, PSoCs, and MPUs with datasheets, live Mouser & DigiKey buy links, BOM pricing, and auto-generated starter firmware." />
+  <meta property="og:title" content="EmbedMatch Engine — AI MCU & Dev Board Recommender" />
+  <meta property="og:description" content="Compare MCUs, Wireless SoCs, PSoCs, and MPUs with datasheets, live Mouser pricing/stock, BOM estimates, and C/C++ starter firmware." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://embedmatch-engine.netlify.app/" />
+
+  <!-- GOOGLE ADSENSE (Uncomment and replace ca-pub-XXXXXXXX once approved on a custom domain) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="google-site-verification" content="XK7Xi5SW5Ic-C-G7gTk4_K8NRPrOSoykr11u-MYkaLs" /></head>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+  <div class="max-w-5xl mx-auto">
+    <header class="mb-8 border-b border-slate-800 pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-400">EmbedMatch Engine — Compare Microcontrollers &amp; Dev Boards</h1>
+        <p class="text-slate-400 text-sm mt-1">Compare MCUs, Wireless SoCs, PSoCs, and MPUs side-by-side with datasheets, Mouser &amp; DigiKey buy links, BOM pricing, and starter firmware.</p>
+      </div>
+      <div class="flex items-center gap-2 self-start md:self-center">
+        <span id="catalogBadge" class="text-xs bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1 rounded-full">
+          Live Database
+        </span>
+        <button id="authBtn" onclick="openAuthModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+          Sign In
+        </button>
+        <button id="signOutBtn" onclick="signOutUser()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition">
+          Sign Out
+        </button>
+      </div>
+    </header>
+
+    <!-- AI Application Prompt Box -->
+    <section class="bg-slate-900 border border-emerald-500/40 rounded-xl p-5 mb-8 shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+        <label for="appPrompt" class="text-sm font-semibold text-emerald-300">
+          Describe Your Embedded Application
+        </label>
+        <div class="flex items-center gap-2">
+          <label for="ecosystemSelect" class="text-xs text-slate-400">Preferred Ecosystem:</label>
+          <select id="ecosystemSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+            <option value="">Auto (All Manufacturers — Lowest Cost)</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea
+        id="appPrompt"
+        rows="3"
+        placeholder="Example: Compare STM32 vs ESP32 or find a low-cost PSoC controller with 2 ADC inputs and I2C for sensor conditioning."
+        class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-400"
+      ></textarea>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <span id="aiStatus" class="text-xs text-slate-400">Ready — type your project requirements above.</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="recommendBtn"
+            onclick="runAiRecommendation()"
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 px-5 rounded-lg text-sm transition disabled:opacity-50"
+          >
+            Recommend Hardware
+          </button>
+          <select
+            id="languageSelect"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+          >
+            <option value="C" selected>C</option>
+            <option value="C++">C++</option>
+            <option value="MicroPython">MicroPython</option>
+            <option value="Rust">Rust</option>
+            <option value="Assembly">Assembly</option>
+          </select>
+          <button
+            id="generateCodeBtn"
+            onclick="generateStarterCode()"
+            disabled
+            class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-5 rounded-lg text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Generate Starter Code
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Result Panel -->
+      <div id="aiResultPanel" class="hidden mt-6 pt-6 border-t border-slate-800 space-y-5">
+        <div id="fallbackBanner" class="hidden bg-sky-950/50 border border-sky-500/40 rounded-lg p-3 text-xs text-sky-200"></div>
+        <div id="aiHardwareSummary" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- 2-Tier BOM Cost-Optimization Banner -->
+        <div id="costSavingsBanner" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-lg p-4 text-xs text-amber-200"></div>
+
+        <div id="firmwareSection" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-slate-200">Generated Starter Firmware &amp; Build Config</h3>
+            <div class="space-x-2">
+              <button onclick="copyFirmware()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded border border-slate-700">
+                Copy Code
+              </button>
+              <button id="downloadBtn" onclick="downloadFirmware()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded">
+                Download .c
+              </button>
+            </div>
+          </div>
+          <pre id="firmwareOutput" class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-xs text-emerald-200 overflow-x-auto whitespace-pre-wrap max-h-96"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manual Parametric Catalog Browser -->
+    <section>
+      <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Or Filter &amp; Compare Catalog Manually</h2>
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-4 bg-slate-900 p-4 rounded-xl border border-slate-800 mb-6">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Category</label>
+          <select id="categoryFilter" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Min Flash (KB)</label>
+          <input id="minFlash" type="number" value="0" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Min ADC Ch</label>
+          <input id="minAdc" type="number" value="1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Min UARTs</label>
+          <input id="minUart" type="number" value="1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Wireless</label>
+          <select id="wireless" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm">
+            <option value="">Any / Wired</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="BLE 5.0">BLE 5.0</option>
+            <option value="LoRa">LoRa</option>
+            <option value="Zigbee">Zigbee</option>
+            <option value="Thread">Thread</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button onclick="findBestMCUs()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-4 rounded text-sm transition">
+            Filter Catalog
+          </button>
+        </div>
+      </div>
+
+      <div id="status" class="text-sm text-slate-400 mb-4"></div>
+      <div id="results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- AdSense Ad Slot Placeholder (Hidden until you uncomment and add your ad unit ID) -->
+    <!--
+    <div class="my-8 text-center">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="YYYYYYYYYY"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+    -->
+
+    <!-- Footer (Required structure for Google AdSense review) -->
+    <footer class="mt-12 pt-6 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-500">
+      <p>© 2026 EmbedMatch Engine. Compare microcontrollers, SoCs, and development boards.</p>
+      <div class="flex items-center gap-4">
+        <a href="#appPrompt" class="hover:text-slate-300">About</a>
+        <a href="/privacy.html" class="hover:text-slate-300">Privacy Policy</a>
+        <a href="mailto:contact@embedmatch-engine.netlify.app" class="hover:text-slate-300">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Supabase Sign-In Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-sm w-full shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-white">Sign in to EmbedMatch</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">Sign in with a magic link or Google to save comparisons and starter firmware.</p>
+
+      <input id="authEmail" type="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 mb-3 focus:outline-none focus:border-emerald-400" />
+      <button onclick="signInWithEmail()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 rounded-lg text-sm transition mb-2">
+        Send Magic Link
+      </button>
+      <button onclick="signInWithGoogle()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-medium py-2 rounded-lg text-sm transition">
+        Continue with Google
+      </button>
+      <p id="authMessage" class="text-xs text-emerald-400 mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+    // SUPABASE & BACKEND CREDENTIALS
+    const SUPABASE_URL = "https://ssgmkcggvdbbkdgywtge.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_bpOReku3uH82O5ZhKnlPQw_XSXilTGg";
+    const BACKEND_URL = "https://embedmatch-backend.onrender.com";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let latestFirmwareText = "";
+    let lastRecommended = null;
+
+    // --- Supabase Auth Helpers ---
+    function openAuthModal() {
+      document.getElementById("authModal").classList.remove("hidden");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+      document.getElementById("authMessage").classList.add("hidden");
+    }
+
+    async function signInWithEmail() {
+      const email = document.getElementById("authEmail").value.trim();
+      const msgEl = document.getElementById("authMessage");
+      if (!email) return;
+
+      const { error } = await db.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin }
+      });
+
+      msgEl.classList.remove("hidden");
+      if (error) {
+        msgEl.className = "text-xs text-rose-400 mt-3";
+        msgEl.textContent = error.message;
+      } else {
+        msgEl.className = "text-xs text-emerald-400 mt-3";
+        msgEl.textContent = "Check your email for your sign-in magic link.";
+      }
+    }
+
+    async function signInWithGoogle() {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) {
+        const msgEl = document.getElementById("authMessage");
+        msgEl.classList.remove("hidden");
+        msgEl.className = "text-xs text-rose-400 mt-3";
+        msgEl.textContent = error.message;
+      }
+    }
+
+    async function signOutUser() {
+      await db.auth.signOut();
+      updateAuthUI(null);
+    }
+
+    function updateAuthUI(user) {
+      const authBtn = document.getElementById("authBtn");
+      const signOutBtn = document.getElementById("signOutBtn");
+      if (user) {
+        authBtn.textContent = user.email ? user.email.split("@")[0] : "Account";
+        authBtn.disabled = true;
+        authBtn.className = "text-xs bg-slate-800 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg";
+        signOutBtn.classList.remove("hidden");
+      } else {
+        authBtn.textContent = "Sign In";
+        authBtn.disabled = false;
+        authBtn.className = "text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition";
+        signOutBtn.classList.add("hidden");
+      }
+    }
+
+    db.auth.onAuthStateChange((_event, session) => {
+      updateAuthUI(session?.user || null);
+    });
+
+    // --- Distributor Buy Links & Live Mouser Box ---
+    function getBuyLinks(mpn) {
+      const q = encodeURIComponent(mpn);
+      const mouserUrl = `https://www.mouser.in/c/?q=${q}`;
+      const digikeyUrl = `https://www.digikey.in/en/products/result?keywords=${q}`;
+      return `
+        <div class="flex items-center gap-2">
+          <a href="${mouserUrl}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 transition">
+            Buy Mouser ↗
+          </a>
+          <a href="${digikeyUrl}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded bg-rose-600/20 border border-rose-500/40 text-rose-300 hover:bg-rose-600/30 transition">
+            DigiKey ↗
+          </a>
+        </div>
+      `;
+    }
+
+    function renderMouserBadge(mouser) {
+      if (!mouser) return "";
+      const price = mouser.price || mouser.price_qty_1 || "N/A";
+      const stock = mouser.stock ?? mouser.availability ?? "N/A";
+      const buyUrl = mouser.product_url || mouser.url || "";
+      const inStock = Number(String(stock).replace(/[^0-9]/g, "")) > 0;
+
+      return `
+        <div class="mt-3 p-2.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-300">Mouser Live: <strong class="text-emerald-300">${price}</strong></span>
+            <span class="${inStock ? "text-emerald-400" : "text-amber-400"} font-medium">
+              ${inStock ? `In Stock (${stock})` : `Stock: ${stock}`}
+            </span>
+          </div>
+          ${buyUrl ? `
+            <a href="${buyUrl}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+              Buy on Mouser ↗
+            </a>` : ""}
+        </div>
+      `;
+    }
+
+    // Dynamically populate Preferred Ecosystem & Category dropdowns from live database
+    async function loadDynamicFilters() {
+      const { data, error } = await db
+        .from("mcus")
+        .select("manufacturer, architecture, device_category")
+        .eq("lifecycle_status", "Active");
+
+      if (error || !data) return;
+
+      document.getElementById("catalogBadge").textContent = `${data.length} Active Parts • Live Database`;
+
+      const ecoSelect = document.getElementById("ecosystemSelect");
+      const catSelect = document.getElementById("categoryFilter");
+
+      const manufacturers = [...new Set(data.map(r => r.manufacturer).filter(Boolean))].sort();
+      const mfgGroup = document.createElement("optgroup");
+      mfgGroup.label = "By Manufacturer";
+      manufacturers.forEach(mfg => {
+        const opt = document.createElement("option");
+        opt.value = mfg;
+        opt.textContent = mfg;
+        mfgGroup.appendChild(opt);
+      });
+      ecoSelect.appendChild(mfgGroup);
+
+      const subFamilies = [
+        { label: "Microchip PIC (PIC16)", value: "pic16", check: r => r.architecture === "PIC16" },
+        { label: "Microchip AVR (ATtiny / ATmega)", value: "avr", check: r => r.architecture === "AVR" },
+        { label: "Infineon PSoC Family", value: "psoc", check: r => r.device_category === "PSoC" }
+      ];
+      const activeSubFamilies = subFamilies.filter(sf => data.some(sf.check));
+      if (activeSubFamilies.length > 0) {
+        const famGroup = document.createElement("optgroup");
+        famGroup.label = "By Architecture / Family";
+        activeSubFamilies.forEach(sf => {
+          const opt = document.createElement("option");
+          opt.value = sf.value;
+          opt.textContent = sf.label;
+          famGroup.appendChild(opt);
+        });
+        ecoSelect.appendChild(famGroup);
+      }
+
+      const categories = [...new Set(data.map(r => r.device_category).filter(Boolean))].sort();
+      categories.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        catSelect.appendChild(opt);
+      });
+    }
+
+    function getDatasheetLink(mcu) {
+      const url = mcu.datasheet_url || `https://www.google.com/search?q=${encodeURIComponent(mcu.manufacturer + " " + mcu.mpn + " datasheet pdf")}`;
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300 underline underline-offset-2">
+        View Official Datasheet (PDF) ↗
+      </a>`;
+    }
+
+    function getCategoryBadge(cat) {
+      const label = cat || "MCU";
+      const colors = {
+        "MCU": "bg-slate-800 text-slate-300 border-slate-700",
+        "Wireless SoC": "bg-indigo-950 text-indigo-300 border-indigo-700/60",
+        "PSoC": "bg-purple-950 text-purple-300 border-purple-700/60",
+        "MPU": "bg-rose-950 text-rose-300 border-rose-700/60"
+      };
+      const cls = colors[label] || colors["MCU"];
+      return `<span class="text-[11px] px-2 py-0.5 rounded border font-medium ${cls}">${label}</span>`;
+    }
+
+    async function runAiRecommendation() {
+      const desc = document.getElementById("appPrompt").value.trim();
+      const preferredEcosystem = document.getElementById("ecosystemSelect").value;
+      const statusEl = document.getElementById("aiStatus");
+      const btn = document.getElementById("recommendBtn");
+      const codeBtn = document.getElementById("generateCodeBtn");
+      const panel = document.getElementById("aiResultPanel");
+      const savingsBanner = document.getElementById("costSavingsBanner");
+      const fallbackBanner = document.getElementById("fallbackBanner");
+      const firmwareSection = document.getElementById("firmwareSection");
+
+      panel.classList.add("hidden");
+      savingsBanner.classList.add("hidden");
+      fallbackBanner.classList.add("hidden");
+      firmwareSection.classList.add("hidden");
+      document.getElementById("aiHardwareSummary").innerHTML = "";
+      document.getElementById("firmwareOutput").textContent = "";
+      latestFirmwareText = "";
+      lastRecommended = null;
+      codeBtn.disabled = true;
+      codeBtn.textContent = "Generate Starter Code";
+
+      if (!desc) {
+        statusEl.innerHTML = '<span class="text-amber-400">Please describe your application first.</span>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Matching Hardware...";
+      statusEl.textContent = "Searching across all manufacturers and comparing BOM prices...";
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/recommend`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            description: desc,
+            preferred_ecosystem: preferredEcosystem || null
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Backend request failed");
+
+        lastRecommended = data;
+        const mcu = data.recommended_mcu;
+        const board = data.recommended_board || {};
+        const price = (mcu.component_pricing || [])[0];
+        const alt = data.cheapest_alternative;
+        const mouserData = data.mouser_data || data.mouser || mcu.mouser || null;
+
+        if (data.fallback_notice) {
+          fallbackBanner.textContent = data.fallback_notice;
+          fallbackBanner.classList.remove("hidden");
+        }
+
+        document.getElementById("aiHardwareSummary").innerHTML = `
+          <div class="bg-slate-950 border border-emerald-500/50 rounded-lg p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-emerald-400 font-semibold uppercase">Primary Hardware Match</span>
+                ${getCategoryBadge(mcu.device_category)}
+              </div>
+              <h3 class="text-lg font-bold text-white mt-1">${mcu.mpn}</h3>
+              <p class="text-xs text-slate-400">${mcu.manufacturer} • ${mcu.architecture} @ ${mcu.max_clock_mhz} MHz</p>
+              <p class="text-sm text-emerald-300 font-semibold mt-2">
+                $${price ? price.price_qty_1000.toFixed(2) : "N/A"} / unit (1k qty) • $${price ? price.price_qty_1.toFixed(2) : "N/A"} (1 pc)
+              </p>
+              ${renderMouserBadge(mouserData)}
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              ${getDatasheetLink(mcu)}
+              ${getBuyLinks(mcu.mpn)}
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 flex flex-col justify-between">
+            <div>
+              <span class="text-xs text-amber-400 font-semibold uppercase">Matching Evaluation Board</span>
+              <h3 class="text-lg font-bold text-white mt-1">${board.board_name || "No board linked"}</h3>
+              <p class="text-xs text-slate-400">MPN: ${board.board_mpn || "N/A"} • Board ID: ${board.platformio_board_id || "N/A"}</p>
+              <p class="text-sm text-amber-300 font-semibold mt-2">
+                ${board.approx_price_usd ? "$" + board.approx_price_usd.toFixed(2) + " est. board cost" : ""}
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span>Distributor: <span class="text-slate-200">${price ? price.distributor : "N/A"}</span></span>
+              ${board.board_mpn ? getBuyLinks(board.board_mpn) : ""}
+            </div>
+          </div>
+        `;
+
+        if (alt && price) {
+          const altPrice = (alt.component_pricing || [])[0];
+          const winVal = price.price_qty_1000;
+          const altVal = altPrice ? altPrice.price_qty_1000 : winVal;
+          const pctSave = Math.round(((winVal - altVal) / winVal) * 100);
+          savingsBanner.innerHTML = `
+            <div>
+              <span class="font-semibold text-amber-300">BOM Cost-Optimization Alternative:</span>
+              <span><strong>${alt.mpn}</strong> (${alt.manufacturer}, ${alt.architecture}) meets the exact same peripheral requirements for <strong>$${altVal.toFixed(2)}/unit</strong> (1k qty) — saving ~${pctSave}% over ${mcu.mpn}.</span>
+            </div>
+          `;
+          savingsBanner.classList.remove("hidden");
+        }
+
+        panel.classList.remove("hidden");
+        codeBtn.disabled = false;
+        statusEl.innerHTML = `<span class="text-emerald-400">Done! Matched: ${data.extracted_specs.application_summary}</span>`;
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-rose-400">Error: ${err.message}. Verify your Render backend is online.</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Recommend Hardware";
+      }
+    }
+
+    async function generateStarterCode() {
+      if (!lastRecommended) return;
+      const desc = document.getElementById("appPrompt").value.trim();
+      const statusEl = document.getElementById("aiStatus");
+      const codeBtn = document.getElementById("generateCodeBtn");
+      const firmwareSection = document.getElementById("firmwareSection");
+      const firmwareOutput = document.getElementById("firmwareOutput");
+      const selectedLanguage = document.getElementById("languageSelect").value || "C";
+
+      const mcu = lastRecommended.recommended_mcu;
+      const board = lastRecommended.recommended_board || {};
+
+      codeBtn.disabled = true;
+      codeBtn.textContent = "Generating Code...";
+      firmwareSection.classList.remove("hidden");
+      firmwareOutput.textContent = `// Generating ${selectedLanguage} starter firmware for ${mcu.mpn}...`;
+      statusEl.textContent = `Generating starter firmware for ${mcu.mpn}...`;
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/generate-code`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            description: desc,
+            mpn: mcu.mpn,
+            manufacturer: mcu.manufacturer,
+            family: mcu.family,
+            architecture: mcu.architecture,
+            device_category: mcu.device_category || "MCU",
+            board_name: board.board_name || "Generic",
+            platformio_board_id: board.platformio_board_id || "N/A",
+            language: selectedLanguage
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Code generation failed");
+
+        latestFirmwareText = data.generated_firmware || "";
+        firmwareOutput.textContent = latestFirmwareText;
+        statusEl.innerHTML = `<span class="text-emerald-400">Starter firmware ready for ${mcu.mpn}.</span>`;
+        codeBtn.textContent = "Regenerate Code";
+      } catch (err) {
+        firmwareOutput.textContent = `// Error: ${err.message}`;
+        statusEl.innerHTML = `<span class="text-rose-400">Error: ${err.message}</span>`;
+        codeBtn.textContent = "Retry Starter Code";
+      } finally {
+        codeBtn.disabled = false;
+      }
+    }
+
+    function copyFirmware() {
+      navigator.clipboard.writeText(latestFirmwareText);
+      document.getElementById("aiStatus").innerHTML = '<span class="text-emerald-400">Firmware copied to clipboard!</span>';
+    }
+
+    function downloadFirmware() {
+      const lang = document.getElementById("languageSelect").value || "C";
+      const extMap = {
+        "C": ".c",
+        "C++": ".cpp",
+        "MicroPython": ".py",
+        "Rust": ".rs",
+        "Assembly": ".s"
+      };
+      const ext = extMap[lang] || ".txt";
+
+      const mpn = lastRecommended?.recommended_mcu?.mpn
+        ? lastRecommended.recommended_mcu.mpn.toLowerCase().replace(/[^a-z0-9_-]/g, "_")
+        : "embedmatch_starter_firmware";
+
+      const blob = new Blob([latestFirmwareText], { type: "text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${mpn}_starter${ext}`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function findBestMCUs() {
+      const statusEl = document.getElementById("status");
+      const resultsEl = document.getElementById("results");
+      statusEl.textContent = "Querying hardware database...";
+      resultsEl.innerHTML = "";
+
+      const categoryFilter = document.getElementById("categoryFilter").value;
+      const minFlash = parseInt(document.getElementById("minFlash").value) || 0;
+      const minAdc = parseInt(document.getElementById("minAdc").value) || 0;
+      const minUart = parseInt(document.getElementById("minUart").value) || 0;
+      const wireless = document.getElementById("wireless").value;
+
+      let query = db
+        .from("mcus")
+        .select(`
+          mpn, manufacturer, family, device_category, architecture, max_clock_mhz, flash_kb, ram_kb, datasheet_url,
+          mcu_peripherals!inner (gpio_count, uart_count, spi_count, i2c_count, adc_channels, wireless_protocols),
+          component_pricing (distributor, price_qty_1, price_qty_1000, stock_quantity),
+          eval_boards (board_mpn, board_name, approx_price_usd, platformio_board_id)
+        `)
+        .eq("lifecycle_status", "Active")
+        .gte("flash_kb", minFlash)
+        .gte("mcu_peripherals.adc_channels", minAdc)
+        .gte("mcu_peripherals.uart_count", minUart);
+
+      if (categoryFilter) {
+        query = query.eq("device_category", categoryFilter);
+      }
+
+      if (wireless) {
+        query = query.contains("mcu_peripherals.wireless_protocols", [wireless]);
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        statusEl.innerHTML = `<span class="text-rose-400">Error: ${error.message}</span>`;
+        return;
+      }
+
+      const sorted = (data || []).sort((a, b) => {
+        const priceA = a.component_pricing?.[0]?.price_qty_1000 ?? 9999;
+        const priceB = b.component_pricing?.[0]?.price_qty_1000 ?? 9999;
+        return priceA - priceB;
+      });
+
+      statusEl.textContent = `Showing ${sorted.length} matching device(s), sorted by lowest 1k-unit cost:`;
+
+      sorted.forEach((mcu, idx) => {
+        const p = mcu.mcu_peripherals;
+        const price = mcu.component_pricing?.[0];
+        const board = mcu.eval_boards?.[0];
+
+        resultsEl.innerHTML += `
+          <div class="bg-slate-900 border ${idx === 0 ? "border-emerald-500/70" : "border-slate-800"} rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    ${idx === 0 ? '<span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-medium">Lowest BOM Cost</span>' : ""}
+                    ${getCategoryBadge(mcu.device_category)}
+                  </div>
+                  <h3 class="text-lg font-bold text-white mt-1.5">${mcu.mpn}</h3>
+                  <p class="text-xs text-slate-400">${mcu.manufacturer} • ${mcu.architecture} @ ${mcu.max_clock_mhz} MHz</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xl font-bold text-emerald-400">$${price ? price.price_qty_1000.toFixed(2) : "N/A"}</div>
+                  <div class="text-xs text-slate-400">1k qty • $${price?.price_qty_1?.toFixed(2) || "N/A"} @ 1pc</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 my-4 text-xs bg-slate-950 p-3 rounded-lg border border-slate-800/80">
+                <div><span class="text-slate-500">Memory:</span> ${mcu.flash_kb}KB / ${mcu.ram_kb}KB</div>
+                <div><span class="text-slate-500">GPIO/ADC:</span> ${p.gpio_count} / ${p.adc_channels}ch</div>
+                <div><span class="text-slate-500">Bus:</span> ${p.uart_count}U / ${p.spi_count}S / ${p.i2c_count}I</div>
+              </div>
+            </div>
+            <div class="text-xs border-t border-slate-800 pt-3 flex flex-col gap-2">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="text-slate-400">Eval Board:</span>
+                  <span class="text-slate-200 font-medium">${board ? board.board_name : "None"}</span>
+                  <span class="text-amber-300 font-semibold ml-1">${board ? "($" + board.approx_price_usd.toFixed(2) + ")" : ""}</span>
+                </div>
+                ${getDatasheetLink(mcu)}
+              </div>
+              <div class="flex justify-end">
+                ${getBuyLinks(mcu.mpn)}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    document.getElementById("languageSelect").addEventListener("change", (e) => {
+      const extMap = {
+        "C": ".c",
+        "C++": ".cpp",
+        "MicroPython": ".py",
+        "Rust": ".rs",
+        "Assembly": ".s"
+      };
+      document.getElementById("downloadBtn").textContent = `Download ${extMap[e.target.value] || ".txt"}`;
+    });
+
+    // Initialize dynamic filters and load catalog on startup
+    loadDynamicFilters();
+    findBestMCUs();
+  </script>
+</body>
+</html>
