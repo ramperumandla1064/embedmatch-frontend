@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- PASTE YOUR EXACT GOOGLE SITE VERIFICATION TAG FROM VIEW PAGE SOURCE BELOW -->
-  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE_HERE" /> -->
+  <meta name="google-site-verification" content="XK7Xi5SW5Ic-C-G7gTk4_K8NRPrOSoykr11u-MYkaLs" />
 
   <title>EmbedMatch Engine — Compare Microcontrollers, SoCs & Dev Boards</title>
   <meta name="description" content="EmbedMatch Engine is a free web tool to compare microcontrollers, wireless SoCs, PSoCs, and MPUs with datasheets, live Mouser & DigiKey buy links, BOM pricing, and auto-generated starter firmware." />
@@ -18,7 +17,6 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <meta name="google-site-verification" content="XK7Xi5SW5Ic-C-G7gTk4_K8NRPrOSoykr11u-MYkaLs" /></head>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-6">
   <div class="max-w-5xl mx-auto">
@@ -133,11 +131,11 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Min ADC Ch</label>
-          <input id="minAdc" type="number" value="1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+          <input id="minAdc" type="number" value="0" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Min UARTs</label>
-          <input id="minUart" type="number" value="1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+          <input id="minUart" type="number" value="0" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Wireless</label>
@@ -150,9 +148,12 @@
             <option value="Thread">Thread</option>
           </select>
         </div>
-        <div class="flex items-end">
-          <button onclick="findBestMCUs()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-4 rounded text-sm transition">
-            Filter Catalog
+        <div class="flex items-end gap-2">
+          <button onclick="findBestMCUs()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-3 rounded text-sm transition">
+            Filter
+          </button>
+          <button onclick="clearManualResults()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium py-2 px-3 rounded text-sm transition" title="Clear results">
+            Reset
           </button>
         </div>
       </div>
@@ -162,7 +163,7 @@
     </section>
 
     <!-- Static SEO Comparison Table: Cheapest Microcontrollers -->
-    <section id="price-comparison" class="mt-12 bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <section id="price-comparison" class="mt-8 bg-slate-900 border border-slate-800 rounded-xl p-5">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
         <div>
           <h2 class="text-lg font-bold text-emerald-400">Microcontroller Price Comparison (Cheapest MCUs)</h2>
@@ -776,6 +777,16 @@
       URL.revokeObjectURL(link.href);
     }
 
+    function clearManualResults() {
+      document.getElementById("categoryFilter").value = "";
+      document.getElementById("minFlash").value = "0";
+      document.getElementById("minAdc").value = "0";
+      document.getElementById("minUart").value = "0";
+      document.getElementById("wireless").value = "";
+      document.getElementById("status").textContent = "";
+      document.getElementById("results").innerHTML = "";
+    }
+
     async function findBestMCUs() {
       const statusEl = document.getElementById("status");
       const resultsEl = document.getElementById("results");
@@ -880,9 +891,8 @@
       document.getElementById("downloadBtn").textContent = `Download ${extMap[e.target.value] || ".txt"}`;
     });
 
-    // Initialize dynamic filters and load catalog on startup
+    // Initialize dynamic filters on startup (manual results stay hidden until searched)
     loadDynamicFilters();
-    findBestMCUs();
   </script>
 </body>
 </html>
